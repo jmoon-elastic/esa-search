@@ -4211,5 +4211,290 @@
       ">=9.0.0 <=9.4.8",
       ">=9.5.0 <=9.5.5"
     ]
-  }  
+  },
+  {
+    "esa_id": "ESA-2026-2629-3p7p",
+    "title": "Memory Allocation with Excessive Size Value in Packetbeat Leading to Denial of Service",
+    "url": "https://discuss.elastic.co/t/packetbeat-and-elastic-agent-8-19-25-9-4-9-9-4-10-9-5-6-9-5-7-security-update-esa-2026-2629-3p7p/391831",
+    "affected_product": "Elastic Agent",
+    "fixed_version": "8.19.25, 9.4.10, 9.5.7",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [
+      ">=8.0.0 <=8.19.24",      
+      ">=9.0.0 <=9.4.9",
+      ">=9.5.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-9qv3-2rxx",
+    "title": "Relative Path Traversal in Kibana Fleet and Elastic Agent",
+    "url": "https://discuss.elastic.co/t/kibana-and-elastic-agent-8-19-22-8-19-25-9-4-7-9-4-10-9-5-4-9-5-7-security-update-esa-2026-9qv3-2rxx/391839",
+    "affected_product": "Elastic Agent",
+    "fixed_version": "8.19.25, 9.4.10, 9.5.7",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [      
+      ">=8.15.0 <=8.19.21",
+      ">=9.0.0 <=9.4.6",
+      ">=9.5.0 <=9.5.3"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-vpcg-q2wh",
+    "title": "Elasticsearch, Logstash, and Elastic Cloud Enterprise Java4Shell Remote Code Execution and Denial of Service",
+    "url": "https://discuss.elastic.co/t/elasticsearch-logstash-8-19-26-9-4-10-9-5-7-and-elastic-cloud-enterprise-3-8-7-4-2-2-java4shell-cve-2026-114938-security-update-esa-2026-vpcg-q2wh/391703",
+    "affected_product": "Elastic Cloud Enterprise",
+    "fixed_version": "3.8.7, 4.2.2",
+    "severity": "High (8.8)",
+    "affected_ranges": [
+      ">=2.13.2 <=2.13.4",
+      ">=3.2.0 <=3.8.6",
+      ">=4.0.0 <=4.2.1"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-cg7q-c6wj",
+    "title": "Buffer Over-read in Elasticsearch LZ4 Transport Decompression",
+    "url": "https://discuss.elastic.co/t/elasticsearch-8-19-24-9-4-9-9-5-6-security-update-esa-2026-cg7q-c6wj/391840",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "8.19.24, 9.4.9, 9.5.6",
+    "severity": "High (7.5)",
+    "affected_ranges": [
+      ">=8.0.0 <=8.19.23",
+      ">=9.0.0 <=9.4.8",
+      ">=9.5.0 <=9.5.5"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-r5j9-vpcf",
+    "title": "Elasticsearch Unreachable Exit Condition ('Infinite Loop') Vulnerability",
+    "url": "https://discuss.elastic.co/t/elasticsearch-8-19-26-9-4-10-9-5-7-security-update-esa-2026-r5j9-vpcf/391847",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "8.19.26, 9.4.10, 9.5.7",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [
+      ">=8.0.0 <=8.19.25",
+      ">=9.0.0 <=9.4.9",
+      ">=9.5.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-83rv-vm88",
+    "title": "Cross-user Data Disclosure in Elasticsearch ES|QL Arrow Responses",
+    "url": "https://discuss.elastic.co/t/elasticsearch-8-19-25-9-4-9-9-5-6-security-update-esa-2026-83rv-vm88/391838",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "8.19.25, 9.4.9, 9.5.6",
+    "severity": "Medium (5.3)",
+    "affected_ranges": [
+      ">=8.15.0 <=8.19.24",
+      ">=9.0.0 <=9.4.8",
+      ">=9.5.0 <=9.5.5"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-r2xp-mvhw",
+    "title": "Elasticsearch Uncontrolled Resource Consumption",
+    "url": "https://discuss.elastic.co/t/elasticsearch-8-19-26-9-4-10-9-5-7-security-update-esa-2026-r2xp-mvhw/391846",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "8.19.26, 9.4.10, 9.5.7",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [
+      ">=8.19.0 <=8.19.25",
+      ">=9.4.0 <=9.4.9",
+      ">=9.5.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-776w-pj56",
+    "title": "Memory Exhaustion in Elasticsearch Mapping Updates",
+    "url": "https://discuss.elastic.co/t/elasticsearch-8-19-24-9-4-9-9-5-6-security-update-esa-2026-776w-pj56/391837",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "8.19.24, 9.4.9, 9.5.6",
+    "severity": "Medium (4.9)",
+    "affected_ranges": [
+      ">=8.0.0 <=8.19.23",
+      ">=9.0.0 <=9.4.8",
+      ">=9.5.0 <=9.5.5"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-vpcg-q2wh",
+    "title": "Elasticsearch, Logstash, and Elastic Cloud Enterprise Java4Shell Remote Code Execution and Denial of Service",
+    "url": "https://discuss.elastic.co/t/elasticsearch-logstash-8-19-26-9-4-10-9-5-7-and-elastic-cloud-enterprise-3-8-7-4-2-2-java4shell-cve-2026-114938-security-update-esa-2026-vpcg-q2wh/391703",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "8.19.26, 9.4.10, 9.5.7",
+    "severity": "High (8.8)",
+    "affected_ranges": [
+      ">=9.0.0 <=9.4.9",
+      ">=9.5.0 <=9.5.6",
+      ">=8.1.3 <=8.19.25"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-592x-2gxj",
+    "title": "Unconstrained S3 Endpoints in Elasticsearch ES|QL Data Sources",
+    "url": "https://discuss.elastic.co/t/elasticsearch-9-5-6-security-update-esa-2026-592x-2gxj/391835",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "9.5.6",
+    "severity": "Medium (6.8)",
+    "affected_ranges": [
+      ">=9.5.0 <=9.5.5"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-28v3-qfvc",
+    "title": "Storage-location Disclosure in Elasticsearch ES|QL Query Responses",
+    "url": "https://discuss.elastic.co/t/elasticsearch-9-5-7-security-update-esa-2026-28v3-qfvc/391832",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "9.5.7",
+    "severity": "Medium (4.3)",
+    "affected_ranges": [
+      ">=9.5.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-2p9m-8qh4",
+    "title": "Credential Disclosure in Elasticsearch ES|QL Data-source Audit Logging",
+    "url": "https://discuss.elastic.co/t/elasticsearch-9-5-7-security-update-esa-2026-2p9m-8qh4/391833",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "9.5.7",
+    "severity": "Medium (4.4)",
+    "affected_ranges": [
+      ">=9.5.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-j72g-whpg",
+    "title": "Field-level Security Bypass for Elasticsearch Columnar geo_shape Values",
+    "url": "https://discuss.elastic.co/t/elasticsearch-9-5-7-security-update-esa-2026-j72g-whpg/391844",
+    "affected_product": "Elasticsearch",
+    "fixed_version": "9.5.7",
+    "severity": "Medium (4.3)",
+    "affected_ranges": [
+      ">=9.5.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-cwqc-6mqx",
+    "title": "Missing Authorization in Kibana Cases Alert Attachments",
+    "url": "https://discuss.elastic.co/t/kibana-8-19-24-9-4-9-9-5-6-security-update-esa-2026-cwqc-6mqx/391841",
+    "affected_product": "Kibana",
+    "fixed_version": "8.19.24, 9.4.9, 9.5.6",
+    "severity": "Medium (4.2)",
+    "affected_ranges": [
+      ">=8.0.0 <=8.19.23",
+      ">=9.0.0 <=9.4.8",
+      ">=9.5.0 <=9.5.5"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-9qv3-2rxx",
+    "title": "Relative Path Traversal in Kibana Fleet and Elastic Agent",
+    "url": "https://discuss.elastic.co/t/kibana-and-elastic-agent-8-19-22-8-19-25-9-4-7-9-4-10-9-5-4-9-5-7-security-update-esa-2026-9qv3-2rxx/391839",
+    "affected_product": "Kibana",
+    "fixed_version": "8.19.25, 9.4.10, 9.5.7",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [
+      ">=8.0.0 <=8.19.24",
+      ">=9.0.0 <=9.4.9",
+      ">=9.5.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-pchw-h75w",
+    "title": "Privilege Escalation via Directly Uploaded Integration Packages in Kibana",
+    "url": "https://discuss.elastic.co/t/kibana-8-19-24-9-4-10-9-5-6-security-update-esa-2026-pchw-h75w/391845",
+    "affected_product": "Kibana",
+    "fixed_version": "8.19.24, 9.4.10, 9.5.6",
+    "severity": "Medium (4.9)",
+    "affected_ranges": [
+      ">=8.14.0 <=8.19.23",
+      ">=9.0.0 <=9.4.9",
+      ">=9.5.0 <=9.5.5"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-gm9q-8qvj",
+    "title": "Kibana Exposure of Sensitive Information",
+    "url": "https://discuss.elastic.co/t/kibana-8-19-26-9-4-10-9-5-7-security-update-esa-2026-gm9q-8qvj/391842",
+    "affected_product": "Kibana",
+    "fixed_version": "8.19.26, 9.4.10, 9.5.7",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [
+      ">=8.16.0 <=8.19.25",
+      ">=9.0.0 <=9.4.9",
+      ">=9.5.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-hh8v-hj8f",
+    "title": "Missing Ownership Check in Kibana AI Assistant Conversation Deletion",
+    "url": "https://discuss.elastic.co/t/kibana-8-19-26-9-5-7-security-update-esa-2026-hh8v-hj8f/391843",
+    "affected_product": "Kibana",
+    "fixed_version": "8.19.26, 9.5.7",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [
+      ">=8.19.0 <=8.19.25",
+      ">=9.1.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-5v53-g435",
+    "title": "Uncontrolled Resource Allocation in Kibana Exception-list Filter Creation",
+    "url": "https://discuss.elastic.co/t/kibana-8-19-25-9-5-7-security-update-esa-2026-5v53-g435/391836",
+    "affected_product": "Kibana",
+    "fixed_version": "8.19.25, 9.5.7",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [
+      ">=8.5.0 <=8.19.24",
+      ">=9.0.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-wwmh-mqwj",
+    "title": "Missing Ownership Check in Kibana Security AI Assistant Shared-conversation Deletion",
+    "url": "https://discuss.elastic.co/t/kibana-9-5-7-security-update-esa-2026-wwmh-mqwj/391848",
+    "affected_product": "Kibana",
+    "fixed_version": "9.5.7",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [
+      ">=9.2.0 <=9.5.6"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-3xhw-23v3",
+    "title": "Kibana Information Disclosure Vulnerability",
+    "url": "https://discuss.elastic.co/t/kibana-9-5-6-security-update-esa-2026-3xhw-23v3/391834",
+    "affected_product": "Kibana",
+    "fixed_version": "9.5.6",
+    "severity": "Medium (4.3)",
+    "affected_ranges": [
+      ">=9.5.0 <=9.5.5"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-vpcg-q2wh",
+    "title": "Elasticsearch, Logstash, and Elastic Cloud Enterprise Java4Shell Remote Code Execution and Denial of Service",
+    "url": "https://discuss.elastic.co/t/elasticsearch-logstash-8-19-26-9-4-10-9-5-7-and-elastic-cloud-enterprise-3-8-7-4-2-2-java4shell-cve-2026-114938-security-update-esa-2026-vpcg-q2wh/391703",
+    "affected_product": "Logstash",
+    "fixed_version": "8.19.26, 9.4.10, 9.5.7",
+    "severity": "High (8.8)",
+    "affected_ranges": [
+      ">=9.0.0 <=9.4.9",
+      ">=9.5.0 <=9.5.6",
+      ">=8.6.2 <=8.19.25"
+    ]
+  },
+  {
+    "esa_id": "ESA-2026-2629-3p7p",
+    "title": "Memory Allocation with Excessive Size Value in Packetbeat Leading to Denial of Service",
+    "url": "https://discuss.elastic.co/t/packetbeat-and-elastic-agent-8-19-25-9-4-9-9-4-10-9-5-6-9-5-7-security-update-esa-2026-2629-3p7p/391831",
+    "affected_product": "Packetbeat",
+    "fixed_version": "8.19.25, 9.4.9, 9.5.6",
+    "severity": "Medium (6.5)",
+    "affected_ranges": [
+      ">=8.0.0 <=8.19.24",
+      ">=9.0.0 <=9.4.8",
+      ">=9.5.0 <=9.5.5"      
+    ]
+  }
 ]
