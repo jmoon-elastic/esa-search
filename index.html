@@ -3,332 +3,743 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESA Matrix Tracker</title>
-
+    <meta name="theme-color" content="#0e1a2b">
+    <title>ESA Search</title>
     <style>
         :root {
-            --bg: #f4f6f9;
+            --bg: #f3f5f8;
             --surface: #ffffff;
-            --border: #e3e8ef;
-            --border-strong: #cfd7e3;
+            --border: #e1e7ef;
+            --border-strong: #c5d0de;
             --text: #1b2433;
-            --text-muted: #5b6678;
-            --text-faint: #8a94a6;
+            --text-muted: #4a5568;
             --navy: #0e1a2b;
-            --navy-2: #16263d;
-            --accent: #1f6feb;
-            --accent-hover: #1a5fd0;
-            --accent-soft: #e8f0fe;
-            --danger: #b42318;
-            --ok: #067647;
+            --accent: #1a5fd0;
+            --accent-hover: #154eab;
+            --accent-soft: #e7f0fd;
+            --danger: #9f1d14;
+            --danger-bg: #fdecea;
+            --ok: #19693b;
+            --ok-bg: #edf8f1;
             --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+            --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --shadow: 0 1px 2px rgba(14, 26, 43, 0.06);
         }
         * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html { scroll-behavior: smooth; }
         button, input { font-family: inherit; }
         h1, h2, p { margin: 0; }
+        ::selection { background: #d6e6ff; color: var(--navy); }
         body {
             margin: 0;
             background: var(--bg);
             color: var(--text);
-            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-family: var(--sans);
+            font-size: 14px;
+            line-height: 1.45;
             -webkit-font-smoothing: antialiased;
         }
-
-        /* ---------- Top bar ---------- */
-        .topbar {
-            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
-            color: #fff;
-            border-bottom: 1px solid #0a1320;
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
+        .skip {
+            position: absolute;
+            left: 12px;
+            top: -48px;
+            z-index: 20;
+            background: #fff;
+            color: var(--text);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .skip:focus { top: 12px; }
+
+        .topbar { background: var(--navy); color: #fff; }
         .topbar-inner {
-            max-width: 1600px; margin: 0 auto; padding: 18px 24px;
-            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px 24px;
+            flex-wrap: wrap;
         }
-        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
         .brand-mark {
-            width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center;
-            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            flex: none;
         }
-        .brand h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
-        .brand p { margin: 2px 0 0; font-size: 12.5px; color: #9fb0c8; }
-        .dataset-info { font-size: 12px; color: #9fb0c8; display: flex; gap: 14px; flex-wrap: wrap; }
-        .dataset-info strong { color: #e6edf7; font-weight: 600; }
+        .brand h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+        .brand p { margin-top: 2px; font-size: 13px; color: #c5d4e8; max-width: 62ch; }
+        .dataset-info { font-size: 13px; color: #c5d4e8; display: flex; gap: 14px; flex-wrap: wrap; }
+        .dataset-info strong { color: #fff; font-weight: 650; font-variant-numeric: tabular-nums; }
 
-        /* ---------- Layout ---------- */
-        .shell {
-            max-width: 1600px; margin: 0 auto; padding: 20px 24px 32px;
-            display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 20px; align-items: start;
+        .workspace { max-width: 1600px; margin: 0 auto; padding: 20px 24px 12px; }
+        .query {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 16px 18px 14px;
         }
-        @media (max-width: 900px) {
-            .shell { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+        p { text-wrap: pretty; }
+        .query-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px 28px;
         }
-        .card {
-            background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        .search-form { flex: 1 1 320px; min-width: min(100%, 280px); max-width: 540px; }
+        .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+        .label-row label { font-size: 13px; font-weight: 650; }
+        .kbd-hint { font-size: 12px; color: var(--text-muted); }
+        kbd {
+            font-family: var(--mono);
+            font-size: 11px;
+            line-height: 1.4;
+            border: 1px solid var(--border-strong);
+            border-bottom-width: 2px;
+            border-radius: 4px;
+            padding: 0 5px;
+            background: #fff;
+            color: var(--text);
         }
-
-        /* ---------- Sidebar ---------- */
-        .sidebar { padding: 18px; position: sticky; top: 16px; }
-        @media (max-width: 900px) { .sidebar { position: static; } }
-        .section + .section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
-        .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-        .section-title { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
-        .section-hint { font-size: 11.5px; color: var(--text-faint); margin: -4px 0 10px; line-height: 1.45; }
-        .link-btn { background: none; border: 0; padding: 0; font-size: 12px; color: var(--accent); cursor: pointer; }
-        .link-btn:hover { text-decoration: underline; }
-        .link-sep { color: var(--border-strong); margin: 0 6px; font-size: 12px; }
-
+        .query-row { display: flex; gap: 8px; align-items: stretch; }
+        .version-field { position: relative; flex: 1; min-width: 0; }
         .version-input {
-            width: 100%; font-family: var(--mono); font-size: 14px; padding: 9px 11px;
-            border: 1px solid var(--border-strong); border-radius: 7px; background: #fbfcfe; color: var(--text);
-            outline: none; transition: border-color .15s, box-shadow .15s;
+            width: 100%;
+            font-family: var(--mono);
+            font-size: 15px;
+            font-variant-numeric: tabular-nums;
+            padding: 10px 36px 10px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            background: #fbfcfe;
+            color: var(--text);
+            caret-color: var(--accent);
+            outline: none;
         }
-        .version-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31,111,235,.15); background: #fff; }
-        .version-error { margin: 6px 0 0; font-size: 12px; color: var(--danger); }
+        .version-input::placeholder { color: var(--text-muted); opacity: 1; }
+        .version-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26, 95, 208, 0.16); background: #fff; }
+        .version-input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(159, 29, 20, 0.12); }
+        .clear-btn {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-muted);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+        .clear-btn:hover { background: #eef2f7; color: var(--text); }
         .btn-primary {
-            width: 100%; margin-top: 10px; padding: 9px 14px; border: 0; border-radius: 7px;
-            background: var(--accent); color: #fff; font-weight: 600; font-size: 13.5px; cursor: pointer;
-            transition: background .15s;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 650;
+            font-size: 14px;
+            padding: 0 16px;
+            cursor: pointer;
+            white-space: nowrap;
         }
         .btn-primary:hover { background: var(--accent-hover); }
-        .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .btn-primary:active { background: #123f88; }
+        .btn-primary:disabled { background: #e6ebf2; color: var(--text-muted); cursor: not-allowed; }
+        .version-error { margin-top: 8px; font-size: 13px; color: var(--danger); }
+        .query-hint { margin-top: 10px; max-width: 72ch; font-size: 13px; color: var(--text-muted); }
+        .picks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 520px; }
+        .picks-label { font-size: 12px; font-weight: 650; color: var(--text-muted); margin-right: 2px; }
+        .pick {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+            background: #fff;
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+        .pick:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .pick[aria-pressed="true"] {
+            border-color: #8ab0eb;
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+            font-weight: 650;
+        }
 
-        .check-list { display: flex; flex-direction: column; gap: 2px; }
+        .shell {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 16px 24px 28px;
+            display: grid;
+            grid-template-columns: 292px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+        .sidebar { padding: 0; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+        .filters > summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            font-weight: 650;
+        }
+        .filters > summary::-webkit-details-marker { display: none; }
+        .filters[open] > summary { border-bottom: 1px solid var(--border); }
+        .filter-summary { font-weight: 500; font-size: 12px; color: var(--text-muted); text-align: right; }
+        .chev { width: 16px; height: 16px; flex: none; color: var(--text-muted); }
+        .filters[open] .chev { transform: rotate(180deg); }
+        .summary-label { display: inline-flex; align-items: center; gap: 8px; }
+        .filter-body { padding: 4px 16px 16px; }
+        .section { padding-top: 14px; }
+        .section + .section { margin-top: 4px; border-top: 1px solid var(--border); }
+        .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+        .section-title { font-size: 13px; font-weight: 650; }
+        .section-hint { font-size: 12.5px; color: var(--text-muted); margin: -2px 0 8px; }
+        .link-btn { background: none; border: 0; padding: 0; font-size: 12.5px; font-weight: 600; color: var(--accent); cursor: pointer; }
+        .link-btn:hover { text-decoration: underline; text-underline-offset: 2px; }
+        .link-sep { color: var(--border-strong); margin: 0 6px; }
+        .find-input {
+            width: 100%;
+            margin-bottom: 4px;
+            font-size: 13px;
+            padding: 8px 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            background: #fbfcfe;
+            color: var(--text);
+            caret-color: var(--accent);
+            outline: none;
+        }
+        .find-input::placeholder { color: var(--text-muted); opacity: 1; }
+        .find-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26, 95, 208, 0.16); background: #fff; }
+        .check-list { display: flex; flex-direction: column; gap: 1px; }
         .check {
-            display: flex; align-items: flex-start; gap: 9px; padding: 4px 6px; margin: 0 -6px;
-            border-radius: 6px; font-size: 13px; color: var(--text); cursor: pointer; line-height: 1.35;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 5px 6px;
+            margin: 0 -6px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
         }
         .check:hover { background: #f3f6fa; }
         .check input { margin-top: 2px; accent-color: var(--accent); width: 14px; height: 14px; flex: none; }
-        .muted-italic { font-size: 12px; color: var(--text-faint); font-style: italic; }
-
-        /* ---------- Results ---------- */
-        .results { min-width: 0; display: flex; flex-direction: column; }
-        .results-head {
-            padding: 14px 18px; border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        .check-label { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 7px; }
+        .count {
+            font-variant-numeric: tabular-nums;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: auto;
         }
-        .results-head h2 { margin: 0; font-size: 15px; font-weight: 650; }
-        .results-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .pill {
-            font-size: 12px; font-weight: 500; color: var(--text-muted); background: #f1f4f8;
-            border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+        .sev-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex: none;
         }
+        .sev-dot.severity-critical { background: #a51d12; }
+        .sev-dot.severity-high { background: #b8470b; }
+        .sev-dot.severity-medium { background: #9a6c00; }
+        .sev-dot.severity-low { background: var(--ok); }
+        .sev-dot.severity-unknown { background: var(--text-muted); }
+        .muted { font-size: 12.5px; color: var(--text-muted); }
         .ghost-btn {
-            font-size: 12px; color: var(--text-muted); background: #fff; border: 1px solid var(--border-strong);
-            padding: 4px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            background: #fff;
+            border: 1px solid var(--border-strong);
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
         }
-        .ghost-btn:hover { color: var(--text); border-color: #aab5c5; }
+        .ghost-btn:hover { border-color: #8ea0b8; background: #f7f9fc; }
+        .ghost-btn:disabled { color: var(--text-muted); background: #f4f6f9; cursor: not-allowed; }
+        .ghost-wide { width: 100%; margin-top: 14px; }
 
-        .empty { padding: 72px 16px; text-align: center; color: var(--text-faint); }
-        .empty svg { width: 44px; height: 44px; opacity: .45; margin: 0 auto 10px; display: block; }
-        .empty .t1 { font-size: 14px; font-weight: 600; color: var(--text-muted); margin: 0; }
-        .empty .t2 { font-size: 12.5px; margin: 4px 0 0; }
+        .results { min-width: 0; display: flex; flex-direction: column; }
+        .results-head { padding: 14px 16px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+        .results:has(#resultsPanel:not([hidden])) .results-head { border-bottom: 1px solid var(--border); }
+        .results-head h2 { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; }
+        .results-head h2 .ver { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 650; }
+        .results-sub { margin-top: 3px; font-size: 13px; color: var(--text-muted); max-width: 68ch; }
+        .results-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .tool-field { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 650; color: var(--text-muted); }
+        .tool-field input {
+            font-weight: 450;
+            font-size: 13px;
+            width: 180px;
+            padding: 6px 8px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            background: #fbfcfe;
+            color: var(--text);
+            caret-color: var(--accent);
+            outline: none;
+        }
+        .tool-field input::placeholder { color: var(--text-muted); opacity: 1; }
+        .tool-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26, 95, 208, 0.16); background: #fff; }
+        .summary { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 16px 0; }
+        .summary:empty { display: none; }
+        .read-key { padding: 8px 16px 12px; font-size: 12.5px; color: var(--text-muted); max-width: none; }
+        .fix-sample {
+            display: inline-block;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            font-weight: 650;
+            color: var(--ok);
+            background: var(--ok-bg);
+            border: 1px solid #c9ead5;
+            border-radius: 4px;
+            padding: 0 5px;
+        }
 
-        .table-wrap { overflow: auto; max-height: calc(100vh - 190px); min-height: 240px; }
-        @media (max-width: 900px) { .table-wrap { max-height: none; } }
+        .empty { padding: 64px 20px 72px; text-align: center; }
+        .empty .t1 { font-size: 16px; font-weight: 650; }
+        .empty .t2 { margin: 6px auto 0; max-width: 52ch; font-size: 13.5px; color: var(--text-muted); }
+        .reload-btn { margin-top: 14px; }
 
+        .table-wrap { overflow: auto; max-height: calc(100vh - 250px); scrollbar-color: #c5d0de transparent; }
         .esa-table { table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+        .esa-table caption { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         .esa-table thead th {
-            position: sticky; top: 0; z-index: 2;
-            background: #f7f9fc; color: var(--text-muted);
-            text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-            padding: 10px 14px; border-bottom: 1px solid var(--border-strong);
-            user-select: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #f7f9fc;
+            color: var(--text-muted);
+            text-align: left;
+            font-size: 12px;
+            font-weight: 650;
+            padding: 0;
+            border-bottom: 1px solid var(--border-strong);
+            white-space: nowrap;
         }
         .esa-table thead th + th { border-left: 1px solid var(--border); }
-        .esa-table thead th[data-sort] { cursor: pointer; }
-        .esa-table thead th[data-sort]:hover { color: var(--text); background: #eef2f8; }
-        .th-label { display: inline-flex; align-items: center; gap: 5px; }
-        .sort-ind { font-size: 10px; color: var(--accent); }
-        .sort-hint { opacity: 0; font-size: 10px; color: var(--text-faint); transition: opacity .15s; }
-        th[data-sort]:hover .sort-hint { opacity: 1; }
-
+        .sort-btn {
+            appearance: none;
+            width: calc(100% - 10px);
+            text-align: left;
+            background: transparent;
+            border: 0;
+            color: inherit;
+            font: inherit;
+            padding: 10px 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .th-static { display: inline-block; padding: 10px 14px; }
+        .sort-btn:hover { color: var(--text); }
+        .sort-ico { width: 12px; height: 12px; flex: none; }
+        th[aria-sort="none"] .sort-up,
+        th[aria-sort="none"] .sort-down { opacity: 0.45; }
+        th[aria-sort="ascending"] .sort-down,
+        th[aria-sort="descending"] .sort-up { display: none; }
+        th[aria-sort="ascending"] .sort-ico,
+        th[aria-sort="descending"] .sort-ico { color: var(--accent); opacity: 1; }
         .col-resizer {
-            position: absolute; top: 0; right: 0; width: 9px; height: 100%;
-            cursor: col-resize; z-index: 3; touch-action: none;
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 9px;
+            height: 100%;
+            cursor: col-resize;
+            z-index: 3;
+            touch-action: none;
         }
         .col-resizer::after {
-            content: ""; position: absolute; right: 3px; top: 28%; height: 44%; width: 2px; border-radius: 2px;
-            background: var(--border-strong); transition: background .15s, top .15s, height .15s;
+            content: "";
+            position: absolute;
+            right: 3px;
+            top: 28%;
+            height: 44%;
+            width: 2px;
+            border-radius: 2px;
+            background: var(--border-strong);
         }
-        .col-resizer:hover::after, .col-resizer.active::after, .col-resizer:focus-visible::after {
-            background: var(--accent); top: 0; height: 100%;
-        }
-        .col-resizer:focus-visible { outline: none; }
+        .col-resizer:hover::after,
+        .col-resizer.active::after,
+        .col-resizer:focus-visible::after { background: var(--accent); top: 0; height: 100%; }
+        .col-resizer:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
         body.resizing, body.resizing * { cursor: col-resize !important; user-select: none !important; }
-
         .esa-table tbody td {
-            padding: 12px 14px; vertical-align: top; border-bottom: 1px solid var(--border);
-            overflow: hidden; overflow-wrap: anywhere; line-height: 1.45;
+            padding: 12px 14px;
+            vertical-align: top;
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            overflow-wrap: break-word;
+            line-height: 1.45;
+            background: #fff;
         }
         .esa-table tbody tr:nth-child(even) td { background: #fbfcfd; }
         .esa-table tbody tr:hover td { background: #f2f6fd; }
-
-        .esa-id { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--text); }
-        .esa-title {
-            color: var(--accent); font-weight: 550; text-decoration: none;
+        .advisory-link { color: inherit; text-decoration: none; display: block; }
+        .advisory-link:hover .esa-title { text-decoration: underline; text-underline-offset: 2px; }
+        .esa-id {
+            display: block;
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 650;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-muted);
+            margin-bottom: 2px;
         }
-        .esa-title:hover { text-decoration: underline; }
-        .ext { display: inline-block; width: 11px; height: 11px; margin-left: 4px; vertical-align: -1px; opacity: .55; }
-
-        .range-list { display: flex; flex-direction: column; gap: 3px; }
+        .esa-title { color: var(--accent); font-weight: 600; }
+        .ext { display: inline-block; width: 11px; height: 11px; margin-left: 4px; vertical-align: -1px; }
+        .range-list, .fixed-list { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
         .range {
-            font-family: var(--mono); font-size: 12px; color: #6b3a3a; padding: 1px 6px; margin-left: -6px;
-            border-radius: 4px; width: fit-content; max-width: calc(100% + 6px);
+            display: inline-block;
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 1.4;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+            padding: 3px 8px;
+            margin-left: -8px;
+            border-radius: 5px;
+            width: fit-content;
+            max-width: calc(100% + 8px);
         }
-        .range-hit { background: #fdecea; color: var(--danger); font-weight: 650; }
+        .range-hit { background: var(--danger-bg); color: var(--danger); font-weight: 650; margin-left: 0; max-width: 100%; }
         .prod-block + .prod-block { margin-top: 8px; }
-        .prod-label { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 2px; }
-
+        .prod-label { font-size: 12px; font-weight: 650; color: var(--text-muted); margin-bottom: 2px; }
         .chips { display: flex; flex-wrap: wrap; gap: 4px; }
         .chip {
-            font-size: 12px; padding: 2px 8px; border-radius: 5px; background: #eef2f7; color: #2c3a50;
-            border: 1px solid #e0e6ee; max-width: 100%;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 5px;
+            background: #eef2f7;
+            color: #243044;
+            border: 1px solid #e0e6ee;
+            max-width: 100%;
         }
-        .fixed-list { display: flex; flex-direction: column; gap: 2px; }
-        .fixed { font-family: var(--mono); font-size: 12px; color: var(--ok); font-weight: 600; }
-        .na { color: var(--text-faint); }
-
+        .fixed {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 1.4;
+            font-variant-numeric: tabular-nums;
+            color: var(--ok);
+            font-weight: 650;
+            width: fit-content;
+            border-radius: 5px;
+        }
+        .fixed-next { background: var(--ok-bg); border: 1px solid #c9ead5; padding: 3px 8px; }
+        .fix-note {
+            font-family: var(--sans);
+            font-size: 11px;
+            font-weight: 650;
+            font-variant-numeric: normal;
+        }
+        .na { color: var(--text-muted); }
         .sev {
-            display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
-            padding: 3px 9px 3px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 650;
+            padding: 3px 8px 3px 7px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            white-space: nowrap;
         }
         .sev .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
-        .sev .score { font-family: var(--mono); font-weight: 500; opacity: .85; }
-        .severity-critical { background: #fef0ef; color: #a51d12; border-color: #f9d3cf; }
-        .severity-high     { background: #fff4ec; color: #b8470b; border-color: #fbdcc6; }
-        .severity-medium   { background: #fff9e6; color: #8f6200; border-color: #f6e3a8; }
-        .severity-low      { background: #edf8f1; color: #19693b; border-color: #c9ead5; }
-        .severity-unknown  { background: #f1f4f8; color: var(--text-muted); border-color: var(--border); }
+        .sev .score { font-family: var(--mono); font-weight: 550; font-variant-numeric: tabular-nums; }
+        .severity-critical { background: #fef0ef; color: #a51d12; border-color: #f6ccc8; }
+        .severity-high { background: #fff4ec; color: #9a3b09; border-color: #f5d0b8; }
+        .severity-medium { background: #fff8e8; color: #7a5600; border-color: #efd48a; }
+        .severity-low { background: var(--ok-bg); color: var(--ok); border-color: #c9ead5; }
+        .severity-unknown { background: #f1f4f8; color: var(--text-muted); border-color: var(--border); }
+        .summary .sev { padding: 2px 8px; font-size: 12px; }
+        .no-results { padding: 36px 16px 42px; text-align: center; }
+        .no-results p { margin: 0 auto; max-width: 52ch; color: var(--text); }
+        .no-results .ghost-btn { margin-top: 12px; }
+        .footer {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 24px 28px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+        .footer a { color: var(--accent); text-underline-offset: 2px; }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        .sidebar, .table-wrap { scrollbar-width: thin; scrollbar-color: #c5d0de transparent; }
 
-        .summary { display: flex; gap: 6px; flex-wrap: wrap; }
-        .summary .sev { padding: 2px 8px; font-size: 11.5px; }
-
-        .no-results { padding: 40px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
-        .footer { max-width: 1600px; margin: 0 auto; padding: 0 24px 24px; font-size: 11.5px; color: var(--text-faint); }
-        .footer a { color: var(--text-muted); }
-        .hidden { display: none !important; }
+        @media (max-width: 900px) {
+            .topbar-inner, .workspace, .shell, .footer { padding-left: 16px; padding-right: 16px; }
+            .shell { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+            .sidebar { position: static; max-height: none; overflow: visible; }
+            .table-wrap { max-height: none; }
+            .workspace { padding-top: 16px; }
+        }
+        @media (min-width: 901px) {
+            .filters > summary { display: none; }
+            .filters::details-content { display: block; content-visibility: visible; }
+        }
+        @media (max-width: 640px) {
+            .query-row { flex-direction: column; }
+            .btn-primary { min-height: 42px; }
+            .version-input { font-size: 16px; }
+            .tool-field { width: 100%; }
+            .tool-field input { flex: 1; width: auto; min-width: 0; }
+            .kbd-hint { display: none; }
+            .table-wrap { overflow: visible; }
+            .esa-table, .esa-table tbody, .esa-table tr, .esa-table td { display: block; width: 100% !important; }
+            .esa-table thead, .esa-table colgroup { display: none; }
+            .esa-table tbody tr { border-bottom: 1px solid var(--border-strong); padding: 10px 16px; }
+            .esa-table tbody tr:nth-child(even) { background: #fbfcfd; }
+            .esa-table tbody td {
+                border: 0;
+                padding: 5px 0;
+                background: transparent !important;
+                display: grid;
+                grid-template-columns: 112px minmax(0, 1fr);
+                gap: 8px;
+                align-items: start;
+            }
+            .esa-table tbody td:first-child { display: block; padding-bottom: 8px; }
+            .esa-table tbody td[data-label]::before {
+                content: attr(data-label);
+                font-size: 11.5px;
+                font-weight: 650;
+                color: var(--text-muted);
+                padding-top: 2px;
+            }
+        }
+        @media (hover: none) {
+            .kbd-hint { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition: none !important; }
+        }
     </style>
 </head>
 <body>
+    <a class="skip" href="#main">Skip to search</a>
     <header class="topbar">
         <div class="topbar-inner">
             <div class="brand">
                 <div class="brand-mark" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cfe0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d5e2f2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/>
                         <path d="M9 12l2 2 4-4"/>
                     </svg>
                 </div>
                 <div>
-                    <h1>Security Advisory (ESA) Matrix</h1>
-                    <p>Find Elastic Security Advisories affecting a given version (stack v8.0.0+, plus independently versioned products).</p>
+                    <h1>ESA Search</h1>
+                    <p>Find Elastic security advisories that include a specific version.</p>
                 </div>
             </div>
-            <div class="dataset-info" id="datasetInfo">Loading dataset…</div>
+            <p class="dataset-info" id="datasetInfo">Loading advisories…</p>
         </div>
     </header>
 
-    <main class="shell">
-        <aside id="filterSidebar" class="card sidebar" aria-label="Filters">
-            <div class="section">
-                <label for="versionInput" class="section-title" style="display:block;margin-bottom:8px">Version</label>
-                <input type="text" id="versionInput" class="version-input" placeholder="e.g. 8.19.4" autocomplete="off" spellcheck="false">
-                <p id="versionError" class="version-error hidden"></p>
-                <button id="searchBtn" type="button" class="btn-primary">Search</button>
-            </div>
-
-            <div class="section">
-                <div class="section-head">
-                    <span class="section-title">Elastic Stack</span>
-                    <span>
-                        <button type="button" class="link-btn" data-filter-action="select-all" data-filter-group="stackProductFilterGroup">All</button><span class="link-sep">|</span><button type="button" class="link-btn" data-filter-action="select-none" data-filter-group="stackProductFilterGroup">None</button>
-                    </span>
+    <main id="main">
+        <div class="workspace">
+            <section class="query" aria-labelledby="versionLabel">
+                <div class="query-top">
+                    <form id="searchForm" class="search-form" role="search">
+                        <div class="label-row">
+                            <label id="versionLabel" for="versionInput">Version</label>
+                            <span class="kbd-hint"><kbd>/</kbd> to focus</span>
+                        </div>
+                        <div class="query-row">
+                            <div class="version-field">
+                                <input type="text" id="versionInput" class="version-input" name="version" placeholder="8.19.11" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="versionHint">
+                                <button type="button" id="clearVersionBtn" class="clear-btn" hidden aria-label="Clear version">
+                                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                        <path d="M4 4l8 8M12 4l-8 8"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <button id="searchBtn" type="submit" class="btn-primary" disabled>Search</button>
+                        </div>
+                        <p id="versionError" class="version-error" role="alert" hidden></p>
+                    </form>
+                    <div class="picks" id="picks">
+                        <span class="picks-label">Examples</span>
+                        <button type="button" class="pick" data-version="8.15.0">8.15.0</button>
+                        <button type="button" class="pick" data-version="8.19.11">8.19.11</button>
+                        <button type="button" class="pick" data-version="9.2.0">9.2.0</button>
+                        <span class="picks-label" id="recentLabel" hidden>Recent</span>
+                        <span id="recentPicks"></span>
+                    </div>
                 </div>
-                <div class="check-list" id="stackProductFilterGroup"><p class="muted-italic">Loading filters…</p></div>
-            </div>
+                <p id="versionHint" class="query-hint">Stack versions start at 8.0.0. For Elastic Cloud Enterprise and other separately versioned products, enter that product’s version and enable it under Other products.</p>
+            </section>
+        </div>
 
-            <div class="section">
-                <div class="section-head">
-                    <span class="section-title">Other Products</span>
-                    <span>
-                        <button type="button" class="link-btn" data-filter-action="select-all" data-filter-group="independentProductFilterGroup">All</button><span class="link-sep">|</span><button type="button" class="link-btn" data-filter-action="select-none" data-filter-group="independentProductFilterGroup">None</button>
-                    </span>
-                </div>
-                <p class="section-hint">Independently versioned. Matched against the entered version, so enter that product's own version (e.g. ECE 4.1.0).</p>
-                <div class="check-list" id="independentProductFilterGroup"><p class="muted-italic">Loading filters…</p></div>
-            </div>
+        <div class="shell">
+            <aside class="card sidebar" aria-label="Filters">
+                <details id="filters" class="filters" open>
+                    <summary>
+                        <span class="summary-label">Filters
+                            <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                        </span>
+                        <span class="filter-summary" id="filterSummary">Loading</span>
+                    </summary>
+                    <div class="filter-body">
+                        <div class="section">
+                            <div class="section-head">
+                                <span class="section-title">Severity</span>
+                                <span>
+                                    <button type="button" class="link-btn" data-filter-action="select-all" data-filter-group="severityFilterGroup">All</button><span class="link-sep" aria-hidden="true">|</span><button type="button" class="link-btn" data-filter-action="select-none" data-filter-group="severityFilterGroup">None</button>
+                                </span>
+                            </div>
+                            <div class="check-list" id="severityFilterGroup"><p class="muted">Loading severities…</p></div>
+                        </div>
 
-            <div class="section">
-                <div class="section-head">
-                    <span class="section-title">Severity</span>
-                    <span>
-                        <button type="button" class="link-btn" data-filter-action="select-all" data-filter-group="severityFilterGroup">All</button><span class="link-sep">|</span><button type="button" class="link-btn" data-filter-action="select-none" data-filter-group="severityFilterGroup">None</button>
-                    </span>
-                </div>
-                <div class="check-list" id="severityFilterGroup"><p class="muted-italic">Loading filters…</p></div>
-            </div>
-        </aside>
+                        <div class="section">
+                            <label class="section-title" for="productFind" style="display:block;margin-bottom:8px">Find a product</label>
+                            <input type="search" id="productFind" class="find-input" placeholder="Kibana, Agent, ECE…" autocomplete="off" spellcheck="false">
+                        </div>
 
-        <section class="card results" aria-label="Results">
-            <div class="results-head">
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                    <h2>Matching Advisories</h2>
-                    <span id="matchCounter" class="pill">No search performed</span>
-                    <div id="severitySummary" class="summary"></div>
-                </div>
-                <div class="results-meta">
-                    <button id="resetColsBtn" type="button" class="ghost-btn hidden" title="Restore default column widths">Reset columns</button>
-                </div>
-            </div>
+                        <div class="section">
+                            <div class="section-head">
+                                <span class="section-title">Elastic Stack</span>
+                                <span>
+                                    <button type="button" class="link-btn" data-filter-action="select-all" data-filter-group="stackProductFilterGroup">All</button><span class="link-sep" aria-hidden="true">|</span><button type="button" class="link-btn" data-filter-action="select-none" data-filter-group="stackProductFilterGroup">None</button>
+                                </span>
+                            </div>
+                            <div class="check-list" id="stackProductFilterGroup"><p class="muted">Loading products…</p></div>
+                        </div>
 
-            <div id="emptyState" class="empty">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
-                </svg>
-                <p class="t1">Enter a version and click Search</p>
-                <p class="t2">Matching advisories will appear here. Drag column edges to resize; click Advisory ID or Severity to sort.</p>
-            </div>
+                        <div class="section">
+                            <div class="section-head">
+                                <span class="section-title">Other products</span>
+                                <span>
+                                    <button type="button" class="link-btn" data-filter-action="select-all" data-filter-group="independentProductFilterGroup">All</button><span class="link-sep" aria-hidden="true">|</span><button type="button" class="link-btn" data-filter-action="select-none" data-filter-group="independentProductFilterGroup">None</button>
+                                </span>
+                            </div>
+                            <p class="section-hint">Versioned on their own. Off by default; turn one on to match against the searched version.</p>
+                            <div class="check-list" id="independentProductFilterGroup"><p class="muted">Loading products…</p></div>
+                        </div>
 
-            <div id="resultsPanel" class="hidden">
-                <div class="table-wrap" id="tableWrap">
-                    <table class="esa-table" id="resultsTable">
-                        <colgroup>
-                            <col data-col="id">
-                            <col data-col="title">
-                            <col data-col="ranges">
-                            <col data-col="products">
-                            <col data-col="fixed">
-                            <col data-col="severity">
-                        </colgroup>
-                        <thead>
-                            <tr>
-                                <th data-col="id" data-sort="id" title="Sort by advisory ID"><span class="th-label">Advisory ID <span class="sort-ind" data-ind="id"></span><span class="sort-hint" data-hint="id">↕</span></span></th>
-                                <th data-col="title">Vulnerability</th>
-                                <th data-col="ranges">Affected Version(s)</th>
-                                <th data-col="products">Product(s)</th>
-                                <th data-col="fixed">Fixed In</th>
-                                <th data-col="severity" data-sort="severity" title="Sort by severity score"><span class="th-label">Severity <span class="sort-ind" data-ind="severity"></span><span class="sort-hint" data-hint="severity">↕</span></span></th>
-                            </tr>
-                        </thead>
-                        <tbody id="resultsBody"></tbody>
-                    </table>
-                    <p id="noResultsMsg" class="no-results hidden">No advisories match your search criteria.</p>
+                        <button type="button" id="resetFiltersBtn" class="ghost-btn ghost-wide" disabled>Reset filters</button>
+                    </div>
+                </details>
+            </aside>
+
+            <section class="card results" aria-labelledby="resultsTitle">
+                <div class="results-head">
+                    <div>
+                        <h2 id="resultsTitle">Matching advisories</h2>
+                        <p id="resultsSub" class="results-sub" aria-live="polite">Enter a version to list the advisories that include it.</p>
+                    </div>
+                    <div id="resultsTools" class="results-tools" hidden>
+                        <label id="resultFilterWrap" class="tool-field" for="resultFilter">Filter
+                            <input type="search" id="resultFilter" placeholder="ID or title" autocomplete="off" spellcheck="false">
+                        </label>
+                        <button type="button" id="copyLinkBtn" class="ghost-btn">Copy link</button>
+                        <button type="button" id="resetColsBtn" class="ghost-btn" hidden>Reset columns</button>
+                    </div>
                 </div>
-            </div>
-        </section>
+                <div id="severitySummary" class="summary" aria-label="Severity counts"></div>
+                <p id="readKey" class="read-key" hidden>Tinted ranges include this version · <span class="fix-sample">Next fix</span> marks the closest patch on the same major line.</p>
+
+                <div id="emptyState" class="empty">
+                    <p class="t1" id="emptyTitle">Search a version</p>
+                    <p class="t2" id="emptyBody">Results list every advisory whose affected range includes that version, highest severity first. Try 8.15.0 if you want a set that includes critical advisories.</p>
+                    <button type="button" id="reloadBtn" class="ghost-btn reload-btn" hidden>Reload page</button>
+                </div>
+
+                <div id="resultsPanel" hidden>
+                    <div class="table-wrap" id="tableWrap">
+                        <table class="esa-table" id="resultsTable">
+                            <caption>Advisories whose affected range includes the searched version</caption>
+                            <colgroup>
+                                <col data-col="advisory">
+                                <col data-col="severity">
+                                <col data-col="ranges">
+                                <col data-col="fixed">
+                                <col data-col="products">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th data-col="advisory" data-sort="id" aria-sort="none" scope="col">
+                                        <button type="button" class="sort-btn">Advisory <svg class="sort-ico" viewBox="0 0 16 16" aria-hidden="true"><path class="sort-up" d="M4 6.5 8 3l4 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path class="sort-down" d="M4 9.5 8 13l4-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                                    </th>
+                                    <th data-col="severity" data-sort="severity" aria-sort="none" scope="col">
+                                        <button type="button" class="sort-btn">Severity <svg class="sort-ico" viewBox="0 0 16 16" aria-hidden="true"><path class="sort-up" d="M4 6.5 8 3l4 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path class="sort-down" d="M4 9.5 8 13l4-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                                    </th>
+                                    <th data-col="ranges" scope="col"><span class="th-static">Affected versions</span></th>
+                                    <th data-col="fixed" scope="col"><span class="th-static">Fixed in</span></th>
+                                    <th data-col="products" scope="col"><span class="th-static">Products</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="noResults" class="no-results" hidden>
+                        <p id="noResultsText"></p>
+                        <button type="button" id="noResultsReset" class="ghost-btn" hidden>Reset filters</button>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
 
     <footer class="footer">
-        Data source: <a href="https://discuss.elastic.co/c/announcements/security-announcements/31" target="_blank" rel="noopener">Security Announcements on discuss.elastic.co</a>. Always confirm details in the linked advisory.
+        Data source: <a href="https://discuss.elastic.co/c/announcements/security-announcements/31" target="_blank" rel="noopener">Security Announcements on discuss.elastic.co</a>. Confirm details in the linked advisory before you act on them.
     </footer>
 
     <script>
         let rawEsaData = [];
         let currentResults = [];
         let activeSearchVersion = null;
-        let activeSort = { field: null, direction: "desc" };
+        let activeSort = { field: "severity", direction: "desc" };
+        let dataReady = false;
+        let dataFailed = false;
+        let filtersReady = false;
 
         const PRODUCT_ALIASES = {
             "Elastic Defend": "Elastic Security",
@@ -366,14 +777,21 @@
         ];
 
         const SEVERITY_ORDER = ["Critical", "High", "Medium", "Low"];
+        const RECENT_KEY = "esa-search-recent-v1";
 
-        /* ---------------- Column sizing ---------------- */
-        const COLS = ["id", "title", "ranges", "products", "fixed", "severity"];
-        const DEFAULT_WIDTHS = { id: 190, title: 0, ranges: 190, products: 170, fixed: 130, severity: 135 }; // title fills remaining space
-        const MIN_WIDTHS = { id: 110, title: 180, ranges: 120, products: 100, fixed: 90, severity: 105 };
-        const WIDTH_STORAGE_KEY = "esa-matrix-col-widths-v1";
-        let colWidths = null;      // current widths in px
+        const COLS = ["advisory", "severity", "ranges", "fixed", "products"];
+        const DEFAULT_WIDTHS = { advisory: 0, severity: 124, ranges: 200, fixed: 168, products: 180 };
+        const MIN_WIDTHS = { advisory: 220, severity: 112, ranges: 130, fixed: 120, products: 110 };
+        const WIDTH_STORAGE_KEY = "esa-search-col-widths-v2";
+        let colWidths = null;
         let widthsCustomized = false;
+
+        const versionInput = document.getElementById("versionInput");
+        const versionError = document.getElementById("versionError");
+        const searchBtn = document.getElementById("searchBtn");
+        const clearVersionBtn = document.getElementById("clearVersionBtn");
+        const resultFilter = document.getElementById("resultFilter");
+        const copyLinkBtn = document.getElementById("copyLinkBtn");
 
         function loadSavedWidths() {
             try {
@@ -394,9 +812,9 @@
         function computeDefaultWidths() {
             const wrap = document.getElementById("tableWrap");
             const available = Math.max(0, (wrap.clientWidth || 0) - 2);
-            const fixedSum = COLS.filter(c => c !== "title").reduce((s, c) => s + DEFAULT_WIDTHS[c], 0);
+            const fixedSum = COLS.filter(c => c !== "advisory").reduce((s, c) => s + DEFAULT_WIDTHS[c], 0);
             const widths = { ...DEFAULT_WIDTHS };
-            widths.title = Math.max(320, available - fixedSum);
+            widths.advisory = Math.max(MIN_WIDTHS.advisory, available - fixedSum);
             return widths;
         }
 
@@ -409,7 +827,7 @@
                 total += colWidths[c];
             }
             table.style.width = `${total}px`;
-            document.getElementById("resetColsBtn").classList.toggle("hidden", !widthsCustomized);
+            document.getElementById("resetColsBtn").hidden = !widthsCustomized;
         }
 
         function ensureColumnWidths() {
@@ -430,8 +848,6 @@
             applyColumnWidths();
         }
 
-        let suppressHeaderClick = false;
-
         function initColumnResizers() {
             const table = document.getElementById("resultsTable");
             table.querySelectorAll("thead th").forEach(th => {
@@ -441,8 +857,8 @@
                 handle.tabIndex = 0;
                 handle.setAttribute("role", "separator");
                 handle.setAttribute("aria-orientation", "vertical");
-                handle.setAttribute("aria-label", `Resize ${th.textContent.trim()} column`);
-                handle.title = "Drag to resize · double-click to reset";
+                handle.setAttribute("aria-label", `Resize ${th.dataset.col} column`);
+                handle.title = "Drag to resize. Double-click to reset this column.";
                 th.appendChild(handle);
 
                 handle.addEventListener("pointerdown", e => {
@@ -466,8 +882,6 @@
                         window.removeEventListener("pointermove", onMove);
                         window.removeEventListener("pointerup", onUp);
                         window.removeEventListener("pointercancel", onUp);
-                        suppressHeaderClick = true;
-                        setTimeout(() => { suppressHeaderClick = false; }, 0);
                         if (widthsCustomized) saveWidths();
                     };
                     window.addEventListener("pointermove", onMove);
@@ -484,8 +898,6 @@
                     saveWidths();
                 });
 
-                handle.addEventListener("click", e => e.stopPropagation());
-
                 handle.addEventListener("keydown", e => {
                     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
                     e.preventDefault();
@@ -497,18 +909,15 @@
                 });
             });
 
-            table.querySelectorAll("thead th[data-sort]").forEach(th => {
-                th.addEventListener("click", () => {
-                    if (suppressHeaderClick) return;
-                    toggleSort(th.dataset.sort);
-                });
+            table.querySelectorAll("thead th[data-sort] .sort-btn").forEach(btn => {
+                btn.addEventListener("click", () => toggleSort(btn.closest("th").dataset.sort));
             });
 
             let resizeTimer = null;
             window.addEventListener("resize", () => {
                 clearTimeout(resizeTimer);
                 resizeTimer = setTimeout(() => {
-                    if (colWidths && !widthsCustomized && !document.getElementById("resultsPanel").classList.contains("hidden")) {
+                    if (colWidths && !widthsCustomized && !document.getElementById("resultsPanel").hidden) {
                         colWidths = computeDefaultWidths();
                         applyColumnWidths();
                     }
@@ -516,9 +925,9 @@
             });
         }
 
-        /* ---------------- Data helpers ---------------- */
         function normalizeProductName(product) {
-            return PRODUCT_ALIASES[product] || product;
+            const trimmed = String(product || "").trim();
+            return PRODUCT_ALIASES[trimmed] || trimmed;
         }
 
         function normalizeEsaProducts(data) {
@@ -554,38 +963,88 @@
         }
 
         function renderSeverityFilterLabel(value) {
-            if (SEVERITY_ORDER.includes(value)) {
-                return `<span class="sev ${severityClass(value)}" style="padding:1px 8px 1px 7px;font-size:11.5px"><span class="dot"></span>${escapeHtml(value)}</span>`;
-            }
-            return `<span>${escapeHtml(value)}</span>`;
+            const cls = SEVERITY_ORDER.includes(value) ? severityClass(value) : "severity-unknown";
+            return `<span class="sev-dot ${cls}" aria-hidden="true"></span>${escapeHtml(value)}`;
+        }
+
+        function checkedValues(groupId) {
+            return Array.from(document.querySelectorAll(`#${groupId} input[type="checkbox"]:checked`)).map(el => el.value);
+        }
+
+        function groupInputs(groupId) {
+            return Array.from(document.querySelectorAll(`#${groupId} input[type="checkbox"]`));
         }
 
         function setFilterGroupChecked(groupId, checked) {
-            document.querySelectorAll(`#${groupId} input[type="checkbox"]`).forEach(checkbox => {
-                checkbox.checked = checked;
-            });
+            groupInputs(groupId).forEach(checkbox => { checkbox.checked = checked; });
         }
 
         function buildFilterGroup(containerId, values, labelRenderer, defaultChecked = true) {
             const container = document.getElementById(containerId);
             if (!values.length) {
-                container.innerHTML = '<p class="muted-italic">None in dataset</p>';
+                container.innerHTML = '<p class="muted">None in this dataset</p>';
                 return;
             }
             const checkedAttr = defaultChecked ? "checked" : "";
             container.innerHTML = values.map(value => `
                 <label class="check">
                     <input type="checkbox" value="${escapeHtml(value)}" ${checkedAttr}>
-                    ${labelRenderer(value)}
+                    <span class="check-label">${labelRenderer(value)}</span>
+                    <span class="count" data-count-for="${escapeHtml(value)}"></span>
                 </label>
             `).join("");
         }
 
         function initializeFilters(data) {
             const options = extractFilterOptions(data);
-            buildFilterGroup("stackProductFilterGroup", options.stackProducts, value => `<span>${escapeHtml(value)}</span>`, true);
-            buildFilterGroup("independentProductFilterGroup", options.independentProducts, value => `<span>${escapeHtml(value)}</span>`, false);
-            buildFilterGroup("severityFilterGroup", options.severities, renderSeverityFilterLabel);
+            buildFilterGroup("stackProductFilterGroup", options.stackProducts, value => escapeHtml(value), true);
+            buildFilterGroup("independentProductFilterGroup", options.independentProducts, value => escapeHtml(value), false);
+            buildFilterGroup("severityFilterGroup", options.severities, renderSeverityFilterLabel, true);
+            filtersReady = true;
+            updateDatasetCounts();
+            syncFilterChrome();
+        }
+
+        function countIds(entries, keyFn) {
+            const map = new Map();
+            for (const esa of entries) {
+                const key = keyFn(esa);
+                if (!key) continue;
+                if (!map.has(key)) map.set(key, new Set());
+                map.get(key).add(esa.esa_id);
+            }
+            return map;
+        }
+
+        function writeCounts(groupId, counts, title) {
+            document.querySelectorAll(`#${groupId} .count`).forEach(el => {
+                const n = counts.get(el.dataset.countFor)?.size || 0;
+                el.textContent = String(n);
+                el.title = title;
+            });
+        }
+
+        function updateDatasetCounts() {
+            const byProduct = countIds(rawEsaData, esa => esa.affected_product);
+            const bySeverity = countIds(rawEsaData, esa => getSeverityFilterValue(esa.severity));
+            const title = "Advisories in the dataset";
+            writeCounts("stackProductFilterGroup", byProduct, title);
+            writeCounts("independentProductFilterGroup", byProduct, title);
+            writeCounts("severityFilterGroup", bySeverity, title);
+        }
+
+        function updateMatchCounts(version) {
+            const severities = checkedValues("severityFilterGroup");
+            const products = checkedValues("stackProductFilterGroup").concat(checkedValues("independentProductFilterGroup"));
+            const byProduct = countIds(rawEsaData.filter(esa => {
+                return severities.includes(getSeverityFilterValue(esa.severity)) && versionMatchesEsa(version, esa);
+            }), esa => esa.affected_product);
+            const bySeverity = countIds(rawEsaData.filter(esa => {
+                return products.includes(esa.affected_product) && versionMatchesEsa(version, esa);
+            }), esa => getSeverityFilterValue(esa.severity));
+            writeCounts("stackProductFilterGroup", byProduct, "Matching this version and the selected severities");
+            writeCounts("independentProductFilterGroup", byProduct, "Matching this version and the selected severities");
+            writeCounts("severityFilterGroup", bySeverity, "Matching this version and the selected products");
         }
 
         function renderDatasetInfo(data) {
@@ -595,10 +1054,148 @@
                 `<span><strong>${ids.size}</strong> advisories</span><span><strong>${products.size}</strong> products</span>`;
         }
 
+        function selectedProducts() {
+            return checkedValues("stackProductFilterGroup").concat(checkedValues("independentProductFilterGroup"));
+        }
+
+        function isDefaultFilters() {
+            const stack = groupInputs("stackProductFilterGroup");
+            const independent = groupInputs("independentProductFilterGroup");
+            const severities = groupInputs("severityFilterGroup");
+            if (!stack.length && !independent.length && !severities.length) return true;
+            return stack.every(input => input.checked)
+                && independent.every(input => !input.checked)
+                && severities.every(input => input.checked);
+        }
+
+        function describeFilters() {
+            const severities = checkedValues("severityFilterGroup");
+            const severityTotal = groupInputs("severityFilterGroup").length;
+            const products = selectedProducts();
+            const severityLabel = !severities.length
+                ? "No severities"
+                : severities.length === severityTotal
+                    ? "All severities"
+                    : severities.join(", ");
+            const productLabel = `${products.length} product${products.length === 1 ? "" : "s"}`;
+            return `${severityLabel} · ${productLabel}`;
+        }
+
+        function syncFilterChrome() {
+            const summary = document.getElementById("filterSummary");
+            if (summary && filtersReady) summary.textContent = describeFilters();
+            const reset = document.getElementById("resetFiltersBtn");
+            if (reset) reset.disabled = !filtersReady || isDefaultFilters();
+        }
+
+        function resetFilters() {
+            setFilterGroupChecked("stackProductFilterGroup", true);
+            setFilterGroupChecked("independentProductFilterGroup", false);
+            setFilterGroupChecked("severityFilterGroup", true);
+            const find = document.getElementById("productFind");
+            find.value = "";
+            applyProductFind();
+            syncFilterChrome();
+            if (activeSearchVersion) runSearch();
+        }
+
+        function applyProductFind() {
+            const query = document.getElementById("productFind").value.trim().toLowerCase();
+            for (const id of ["stackProductFilterGroup", "independentProductFilterGroup"]) {
+                const box = document.getElementById(id);
+                const checks = box.querySelectorAll(".check");
+                if (!checks.length) continue;
+                let shown = 0;
+                checks.forEach(label => {
+                    const text = label.querySelector(".check-label").textContent.toLowerCase();
+                    const match = !query || text.includes(query);
+                    label.hidden = !match;
+                    if (match) shown += 1;
+                });
+                let empty = box.querySelector(".find-empty");
+                if (!empty) {
+                    empty = document.createElement("p");
+                    empty.className = "find-empty muted";
+                    empty.textContent = "No product matches that name.";
+                    box.appendChild(empty);
+                }
+                empty.hidden = shown !== 0;
+            }
+        }
+
+        function applyUrlFilters(params) {
+            if (params.has("sev")) {
+                const allow = new Set(params.get("sev").split("|").filter(Boolean));
+                groupInputs("severityFilterGroup").forEach(input => { input.checked = allow.has(input.value); });
+            }
+            if (params.has("product")) {
+                const allow = new Set(params.get("product").split("|").filter(Boolean));
+                groupInputs("stackProductFilterGroup").concat(groupInputs("independentProductFilterGroup"))
+                    .forEach(input => { input.checked = allow.has(input.value); });
+            }
+            syncFilterChrome();
+        }
+
+        function syncUrl() {
+            if (!filtersReady) return;
+            const url = new URL(location.href);
+            if (activeSearchVersion) url.searchParams.set("v", activeSearchVersion);
+            else url.searchParams.delete("v");
+            if (isDefaultFilters()) {
+                url.searchParams.delete("sev");
+                url.searchParams.delete("product");
+            } else {
+                url.searchParams.set("sev", checkedValues("severityFilterGroup").join("|"));
+                url.searchParams.set("product", selectedProducts().join("|"));
+            }
+            const next = `${url.pathname}${url.search}${url.hash}`;
+            const current = `${location.pathname}${location.search}${location.hash}`;
+            if (next !== current) history.replaceState(null, "", next);
+        }
+
+        function loadRecent() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+                return Array.isArray(saved) ? saved.filter(v => typeof v === "string") : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function rememberVersion(version) {
+            const next = [version, ...loadRecent().filter(v => v !== version)].slice(0, 5);
+            try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch (e) { /* ignore */ }
+            renderRecent();
+        }
+
+        function renderRecent() {
+            const label = document.getElementById("recentLabel");
+            const host = document.getElementById("recentPicks");
+            const items = loadRecent().filter(v => v !== activeSearchVersion).slice(0, 4);
+            host.replaceChildren();
+            label.hidden = items.length === 0;
+            for (const version of items) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "pick";
+                button.dataset.version = version;
+                button.textContent = version;
+                host.appendChild(button);
+            }
+        }
+
+        function cleanVersion(raw) {
+            return String(raw || "").trim().replace(/^v/i, "");
+        }
+
         function parseVersion(version) {
             const match = String(version).trim().match(/^(\d+)\.(\d+)(?:\.(\d+))?/);
             if (!match) return null;
             return [parseInt(match[1], 10), parseInt(match[2], 10), parseInt(match[3] || "0", 10)];
+        }
+
+        function formatVersion(parts) {
+            return parts ? `${parts[0]}.${parts[1]}.${parts[2]}` : "";
         }
 
         function compareVersions(a, b) {
@@ -683,22 +1280,21 @@
             return direction === "desc" ? -cmp : cmp;
         }
 
-        /* ---------------- Sorting ---------------- */
         function updateSortIndicators() {
             for (const field of ["id", "severity"]) {
-                const ind = document.querySelector(`[data-ind="${field}"]`);
-                const hint = document.querySelector(`[data-hint="${field}"]`);
                 const th = document.querySelector(`th[data-sort="${field}"]`);
+                const button = th.querySelector(".sort-btn");
                 const active = activeSort.field === field;
-                ind.textContent = active ? (activeSort.direction === "desc" ? "▼" : "▲") : "";
-                hint.classList.toggle("hidden", active);
-                th.setAttribute("aria-sort", active ? (activeSort.direction === "desc" ? "descending" : "ascending") : "none");
+                const direction = active ? activeSort.direction : "none";
+                th.setAttribute("aria-sort", direction === "desc" ? "descending" : direction === "asc" ? "ascending" : "none");
+                const name = field === "severity" ? "severity" : "advisory ID";
+                if (!active) button.setAttribute("aria-label", `Sort by ${name}`);
+                else button.setAttribute("aria-label", `Sort by ${name}, currently ${direction === "desc" ? "descending" : "ascending"}`);
             }
         }
 
         function applyCurrentSort(data) {
             if (!activeSort.field || !data.length) return data;
-
             const sorted = [...data];
             if (activeSort.field === "severity") {
                 sorted.sort((a, b) => {
@@ -715,26 +1311,19 @@
 
         function toggleSort(field) {
             if (!currentResults.length) return;
-
             if (activeSort.field === field) {
                 activeSort.direction = activeSort.direction === "desc" ? "asc" : "desc";
             } else {
                 activeSort.field = field;
                 activeSort.direction = "desc";
             }
-
             updateSortIndicators();
-            renderResultsTable(applyCurrentSort(currentResults));
+            renderVisibleResults();
         }
 
-        /* ---------------- Grouping ---------------- */
         function getAffectedRanges(esa) {
-            if (Array.isArray(esa.affected_ranges) && esa.affected_ranges.length) {
-                return esa.affected_ranges;
-            }
-            if (esa.affected_range) {
-                return [esa.affected_range];
-            }
+            if (Array.isArray(esa.affected_ranges) && esa.affected_ranges.length) return esa.affected_ranges;
+            if (esa.affected_range) return [esa.affected_range];
             return [];
         }
 
@@ -784,7 +1373,6 @@
             return getAffectedRanges(esa).some(range => versionSatisfies(version, range));
         }
 
-        /* ---------------- Rendering ---------------- */
         function escapeHtml(text) {
             return String(text)
                 .replace(/&/g, "&amp;")
@@ -793,7 +1381,6 @@
                 .replace(/"/g, "&quot;");
         }
 
-        // ">=8.0.0 <=8.19.24" -> "8.0.0 – 8.19.24"; other forms keep their operators as ≥ / ≤.
         function prettyRange(range) {
             const r = String(range).trim();
             const both = r.match(/^>=\s*(\S+)\s+<=\s*(\S+)$/);
@@ -805,17 +1392,30 @@
             if (!ranges.length) return '<span class="na">—</span>';
             return `<div class="range-list">${ranges.map(range => {
                 const hit = activeSearchVersion && versionSatisfies(activeSearchVersion, range);
-                return `<span class="range${hit ? " range-hit" : ""}" title="${escapeHtml(range)}${hit ? " (matches v" + escapeHtml(activeSearchVersion) + ")" : ""}">${escapeHtml(prettyRange(range))}</span>`;
+                const note = hit ? '<span class="sr-only">, includes the searched version</span>' : "";
+                return `<span class="range${hit ? " range-hit" : ""}">${escapeHtml(prettyRange(range))}${note}</span>`;
             }).join("")}</div>`;
         }
 
+        function nearestFix(versions) {
+            const current = activeSearchVersion ? parseVersion(activeSearchVersion) : null;
+            if (!current) return null;
+            const candidates = versions
+                .map(version => ({ version, parts: parseVersion(version) }))
+                .filter(item => item.parts && item.parts[0] === current[0] && compareVersions(item.parts, current) > 0)
+                .sort((a, b) => compareVersions(a.parts, b.parts));
+            return candidates[0]?.version || null;
+        }
+
         function renderFixedList(fixedVersion) {
-            const versions = String(fixedVersion || "")
-                .split(",")
-                .map(version => version.trim())
-                .filter(Boolean);
+            const versions = String(fixedVersion || "").split(",").map(version => version.trim()).filter(Boolean);
             if (!versions.length) return '<span class="na">See advisory</span>';
-            return `<div class="fixed-list">${versions.map(v => `<span class="fixed">${escapeHtml(v)}</span>`).join("")}</div>`;
+            const next = nearestFix(versions);
+            return `<div class="fixed-list">${versions.map(version => {
+                const marked = version === next;
+                const note = marked ? '<span class="fix-note">Next fix</span>' : "";
+                return `<span class="fixed${marked ? " fixed-next" : ""}">${escapeHtml(version)}${note}</span>`;
+            }).join("")}</div>`;
         }
 
         function renderPerProduct(group, renderFn) {
@@ -827,118 +1427,208 @@
         }
 
         function renderRangesCell(group) {
-            if (group.uniform_ranges || group.products.length <= 1) {
-                return renderRangeList(getAffectedRanges(group));
-            }
+            if (group.uniform_ranges || group.products.length <= 1) return renderRangeList(getAffectedRanges(group));
             return renderPerProduct(group, product => renderRangeList(product.affected_ranges));
         }
 
         function renderFixedCell(group) {
-            if (group.uniform_fixed || group.products.length <= 1) {
-                return renderFixedList(group.fixed_version);
-            }
+            if (group.uniform_fixed || group.products.length <= 1) return renderFixedList(group.fixed_version);
             return renderPerProduct(group, product => renderFixedList(product.fixed_version));
         }
 
         function renderSeverityBadge(severity) {
             const level = getSeverityFilterValue(severity) || "Unknown";
             const score = getSeverityScore(severity);
-            return `<span class="sev ${severityClass(severity)}" title="${escapeHtml(severity || "Unknown")}"><span class="dot"></span>${escapeHtml(level)}${score >= 0 ? `<span class="score">${score.toFixed(1)}</span>` : ""}</span>`;
+            return `<span class="sev ${severityClass(severity)}"><span class="dot" aria-hidden="true"></span>${escapeHtml(level)}${score >= 0 ? `<span class="score">${score.toFixed(1)}</span>` : ""}</span>`;
         }
 
         const EXT_ICON = '<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>';
 
+        function visibleResults() {
+            const query = resultFilter.value.trim().toLowerCase();
+            const sorted = applyCurrentSort(currentResults);
+            if (!query) return sorted;
+            return sorted.filter(group => group.esa_id.toLowerCase().includes(query) || group.title.toLowerCase().includes(query));
+        }
+
         function renderResultsTable(filteredData) {
             const tbody = document.getElementById("resultsBody");
             const table = document.getElementById("resultsTable");
-            const noResultsMsg = document.getElementById("noResultsMsg");
+            const noResults = document.getElementById("noResults");
+            const noResultsText = document.getElementById("noResultsText");
+            const noResultsReset = document.getElementById("noResultsReset");
 
             if (filteredData.length === 0) {
-                tbody.innerHTML = "";
-                table.classList.add("hidden");
-                noResultsMsg.classList.remove("hidden");
+                tbody.replaceChildren();
+                table.hidden = true;
+                noResults.hidden = false;
+                noResultsText.textContent = emptyResultMessage();
+                noResultsReset.hidden = isDefaultFilters() && !resultFilter.value.trim();
                 return;
             }
 
-            table.classList.remove("hidden");
-            noResultsMsg.classList.add("hidden");
-
+            table.hidden = false;
+            noResults.hidden = true;
             tbody.innerHTML = filteredData.map(group => `
                 <tr>
-                    <td><span class="esa-id">${escapeHtml(group.esa_id)}</span></td>
-                    <td><a class="esa-title" href="${escapeHtml(group.url)}" target="_blank" rel="noopener">${escapeHtml(group.title)}${EXT_ICON}</a></td>
-                    <td>${renderRangesCell(group)}</td>
-                    <td><div class="chips">${group.products.map(p => `<span class="chip">${escapeHtml(p.name)}</span>`).join("")}</div></td>
-                    <td>${renderFixedCell(group)}</td>
-                    <td>${renderSeverityBadge(group.severity)}</td>
+                    <td>
+                        <a class="advisory-link" href="${escapeHtml(group.url)}" target="_blank" rel="noopener">
+                            <span class="esa-id">${escapeHtml(group.esa_id)}</span>
+                            <span class="esa-title">${escapeHtml(group.title)}<span class="sr-only"> (opens in a new tab)</span>${EXT_ICON}</span>
+                        </a>
+                    </td>
+                    <td data-label="Severity">${renderSeverityBadge(group.severity)}</td>
+                    <td data-label="Affected">${renderRangesCell(group)}</td>
+                    <td data-label="Fixed in">${renderFixedCell(group)}</td>
+                    <td data-label="Products"><div class="chips">${group.products.map(product => `<span class="chip">${escapeHtml(product.name)}</span>`).join("")}</div></td>
                 </tr>
             `).join("");
         }
 
+        function emptyResultMessage() {
+            const version = activeSearchVersion || "that version";
+            const products = selectedProducts();
+            const severities = checkedValues("severityFilterGroup");
+            if (resultFilter.value.trim() && currentResults.length) {
+                return `Nothing in these results matches “${resultFilter.value.trim()}”.`;
+            }
+            if (!products.length) return "No products are selected, so nothing can match. Turn a product on, or reset filters.";
+            if (!severities.length) return "No severities are selected. Turn one on, or reset filters.";
+            const parts = parseVersion(version);
+            const independentOn = checkedValues("independentProductFilterGroup").length > 0;
+            if (parts && parts[0] < 8 && !independentOn) {
+                return `${version} is below 8.0. Separately versioned products, such as Elastic Cloud Enterprise, are off. Enable the product under Other products.`;
+            }
+            return `No advisories in this dataset include ${version} with these filters.`;
+        }
+
         function renderSeveritySummary(data) {
             const el = document.getElementById("severitySummary");
-            if (!data.length) { el.innerHTML = ""; return; }
+            if (!data.length) {
+                el.replaceChildren();
+                return;
+            }
             const counts = {};
             for (const group of data) {
                 const level = getSeverityFilterValue(group.severity) || "Unknown";
                 counts[level] = (counts[level] || 0) + 1;
             }
             el.innerHTML = uniqueSorted(Object.keys(counts), SEVERITY_ORDER)
-                .map(level => `<span class="sev ${severityClass(level)}"><span class="dot"></span>${escapeHtml(level)} ${counts[level]}</span>`)
+                .map(level => `<span class="sev ${severityClass(level)}"><span class="dot" aria-hidden="true"></span>${escapeHtml(level)} ${counts[level]}</span>`)
                 .join("");
         }
 
-        function showEmptyState(counterText = "No search performed") {
+        function syncPickState() {
+            document.querySelectorAll("#picks .pick").forEach(btn => {
+                btn.setAttribute("aria-pressed", activeSearchVersion && btn.dataset.version === activeSearchVersion ? "true" : "false");
+            });
+        }
+
+        function showEmptyState() {
             currentResults = [];
             activeSearchVersion = null;
-            document.getElementById("emptyState").classList.remove("hidden");
-            document.getElementById("resultsPanel").classList.add("hidden");
-            document.getElementById("resetColsBtn").classList.add("hidden");
-            document.getElementById("matchCounter").textContent = counterText;
-            document.getElementById("severitySummary").innerHTML = "";
+            document.getElementById("emptyState").hidden = false;
+            document.getElementById("resultsPanel").hidden = true;
+            document.getElementById("resultsTools").hidden = true;
+            document.getElementById("readKey").hidden = true;
+            document.getElementById("resetColsBtn").hidden = true;
+            document.getElementById("severitySummary").replaceChildren();
+            document.getElementById("resultsTitle").textContent = "Matching advisories";
+            document.getElementById("resultsSub").textContent = "Enter a version to list the advisories that include it.";
+            document.title = "ESA Search";
+            if (dataReady) updateDatasetCounts();
+            renderRecent();
+            syncPickState();
+            syncUrl();
+        }
+
+        function showLoadError() {
+            dataFailed = true;
+            searchBtn.disabled = true;
+            document.getElementById("emptyTitle").textContent = "The advisory list did not load";
+            document.getElementById("emptyBody").textContent = "This page reads esas.json from the same folder. Serve this folder over HTTP, then reload.";
+            document.getElementById("reloadBtn").hidden = false;
+            document.getElementById("datasetInfo").textContent = "Dataset unavailable";
+            document.getElementById("filterSummary").textContent = "Unavailable";
+            showEmptyState();
+        }
+
+        function renderVisibleResults() {
+            const visible = visibleResults();
+            const total = currentResults.length;
+            const version = activeSearchVersion;
+            const canonical = formatVersion(parseVersion(version));
+            const versionNote = canonical && canonical !== version ? ` Read as ${canonical}.` : "";
+            const filterNote = resultFilter.value.trim() && visible.length !== total
+                ? ` Showing ${visible.length} of ${total} after the title filter.`
+                : "";
+            document.getElementById("resultsTitle").innerHTML = `${total === 1 ? "1 advisory" : `${total} advisories`} for <span class="ver">${escapeHtml(version)}</span>`;
+            document.getElementById("resultsSub").textContent = `Sorted by ${activeSort.field === "id" ? "advisory ID" : "severity"}, ${activeSort.direction === "desc" ? "highest first" : "lowest first"}.${versionNote}${filterNote}`;
+            if (activeSort.field === "id") {
+                document.getElementById("resultsSub").textContent = `Sorted by advisory ID, ${activeSort.direction === "desc" ? "newest first" : "oldest first"}.${versionNote}${filterNote}`;
+            }
+            document.getElementById("readKey").hidden = visible.length === 0;
+            renderResultsTable(visible);
+            renderSeveritySummary(visible);
         }
 
         function showResults(filteredData) {
             currentResults = filteredData;
-            document.getElementById("emptyState").classList.add("hidden");
-            document.getElementById("resultsPanel").classList.remove("hidden");
+            document.getElementById("emptyState").hidden = true;
+            document.getElementById("resultsPanel").hidden = false;
+            document.getElementById("resultsTools").hidden = false;
+            document.getElementById("resultFilterWrap").hidden = filteredData.length === 0;
+            document.getElementById("readKey").hidden = filteredData.length === 0;
+            document.title = `${activeSearchVersion} · ESA Search`;
             ensureColumnWidths();
-            renderResultsTable(applyCurrentSort(filteredData));
-            renderSeveritySummary(filteredData);
+            renderVisibleResults();
+            renderRecent();
+            syncPickState();
+        }
+
+        function setVersionError(message) {
+            versionError.textContent = message;
+            versionError.hidden = !message;
+            versionInput.setAttribute("aria-invalid", message ? "true" : "false");
+            if (message) versionInput.setAttribute("aria-describedby", "versionHint versionError");
+            else versionInput.setAttribute("aria-describedby", "versionHint");
+        }
+
+        function syncClearButton() {
+            clearVersionBtn.hidden = versionInput.value.length === 0;
         }
 
         function runSearch() {
-            const versionInput = document.getElementById("versionInput");
-            const versionError = document.getElementById("versionError");
-            const selectedVersion = versionInput.value.trim();
-
-            versionError.classList.add("hidden");
-            versionError.textContent = "";
-
-            if (!selectedVersion) {
-                versionError.textContent = "Please enter a version (e.g. 8.19.4).";
-                versionError.classList.remove("hidden");
-                showEmptyState();
+            if (dataFailed) {
+                showLoadError();
                 return;
             }
+            if (!dataReady) return;
 
+            const selectedVersion = cleanVersion(versionInput.value);
+            if (versionInput.value.trim() !== selectedVersion) versionInput.value = selectedVersion;
+            syncClearButton();
+            setVersionError("");
+
+            if (!selectedVersion) {
+                setVersionError("Enter a version such as 8.19.11.");
+                versionInput.focus();
+                return;
+            }
             if (!isValidVersion(selectedVersion)) {
-                versionError.textContent = "Invalid version format. Use semver, e.g. 8.19.4.";
-                versionError.classList.remove("hidden");
-                showEmptyState("Invalid version");
+                setVersionError("Use numbers like 8.19.11 or 9.2.0. A leading v is fine.");
+                versionInput.focus();
                 return;
             }
 
             activeSearchVersion = selectedVersion;
-
-            const selectedStackProducts = Array.from(document.querySelectorAll("#stackProductFilterGroup input:checked")).map(el => el.value);
-            const selectedIndependentProducts = Array.from(document.querySelectorAll("#independentProductFilterGroup input:checked")).map(el => el.value);
-            const selectedSeverities = Array.from(document.querySelectorAll("#severityFilterGroup input:checked")).map(el => el.value);
+            const selectedStackProducts = checkedValues("stackProductFilterGroup");
+            const selectedIndependentProducts = checkedValues("independentProductFilterGroup");
+            const selectedSeverities = checkedValues("severityFilterGroup");
 
             const filteredData = groupAdvisoriesById(rawEsaData.filter(esa => {
                 const product = esa.affected_product;
                 if (!selectedSeverities.includes(getSeverityFilterValue(esa.severity))) return false;
-
                 const selected = isStackProduct(product) ? selectedStackProducts : selectedIndependentProducts;
                 if (!selected.includes(product)) return false;
                 try {
@@ -950,19 +1640,76 @@
             }));
 
             showResults(filteredData);
-
-            const label = filteredData.length === 1 ? "advisory" : "advisories";
-            document.getElementById("matchCounter").textContent = `${filteredData.length} ${label} for v${selectedVersion}`;
+            updateMatchCounts(selectedVersion);
+            syncFilterChrome();
+            syncUrl();
+            rememberVersion(selectedVersion);
         }
 
-        function refreshResultsIfActive() {
-            if (activeSearchVersion) runSearch();
+        function clearSearch() {
+            versionInput.value = "";
+            syncClearButton();
+            setVersionError("");
+            resultFilter.value = "";
+            showEmptyState();
+            versionInput.focus();
+        }
+
+        function copyLink() {
+            syncUrl();
+            const text = location.href;
+            const done = (ok) => {
+                const original = copyLinkBtn.textContent;
+                copyLinkBtn.textContent = ok ? "Link copied" : "Copy failed";
+                setTimeout(() => { copyLinkBtn.textContent = original; }, 1600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(fallbackCopy(text)));
+            } else {
+                done(fallbackCopy(text));
+            }
+        }
+
+        function fallbackCopy(text) {
+            const field = document.createElement("textarea");
+            field.value = text;
+            field.setAttribute("readonly", "");
+            field.style.position = "absolute";
+            field.style.left = "-9999px";
+            document.body.appendChild(field);
+            field.select();
+            let ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            field.remove();
+            return ok;
+        }
+
+        function bootFromUrl() {
+            const params = new URLSearchParams(location.search);
+            applyUrlFilters(params);
+            const typed = cleanVersion(versionInput.value);
+            const version = typed || cleanVersion(params.get("v") || "");
+            if (!version) {
+                renderRecent();
+                return;
+            }
+            versionInput.value = version;
+            syncClearButton();
+            runSearch();
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            showEmptyState();
+            const desktop = window.matchMedia("(min-width: 901px)");
+            const filters = document.getElementById("filters");
+            if (!desktop.matches) filters.open = false;
+            desktop.addEventListener("change", event => {
+                if (event.matches) filters.open = true;
+            });
+
             initColumnResizers();
             updateSortIndicators();
+            syncClearButton();
+            renderRecent();
 
             fetch("./esas.json")
                 .then(response => {
@@ -971,30 +1718,61 @@
                 })
                 .then(data => {
                     rawEsaData = normalizeEsaProducts(data);
+                    dataReady = true;
+                    searchBtn.disabled = false;
                     initializeFilters(rawEsaData);
                     renderDatasetInfo(rawEsaData);
+                    bootFromUrl();
                 })
                 .catch(error => {
                     console.error("Error loading data file:", error);
-                    document.getElementById("matchCounter").textContent = "Failed to load data";
-                    document.getElementById("datasetInfo").textContent = "Dataset unavailable";
+                    showLoadError();
                 });
 
-            document.getElementById("searchBtn").addEventListener("click", runSearch);
+            document.getElementById("searchForm").addEventListener("submit", event => {
+                event.preventDefault();
+                runSearch();
+            });
+            clearVersionBtn.addEventListener("click", clearSearch);
+            versionInput.addEventListener("input", syncClearButton);
             document.getElementById("resetColsBtn").addEventListener("click", resetColumnWidths);
-            document.getElementById("versionInput").addEventListener("keydown", e => {
-                if (e.key === "Enter") runSearch();
+            document.getElementById("resetFiltersBtn").addEventListener("click", resetFilters);
+            document.getElementById("noResultsReset").addEventListener("click", resetFilters);
+            document.getElementById("reloadBtn").addEventListener("click", () => location.reload());
+            copyLinkBtn.addEventListener("click", copyLink);
+            resultFilter.addEventListener("input", () => {
+                if (activeSearchVersion) renderVisibleResults();
+            });
+            document.getElementById("productFind").addEventListener("input", applyProductFind);
+            document.getElementById("picks").addEventListener("click", event => {
+                const button = event.target.closest("[data-version]");
+                if (!button) return;
+                versionInput.value = button.dataset.version;
+                syncClearButton();
+                runSearch();
             });
 
-            const sidebar = document.getElementById("filterSidebar");
-            sidebar.addEventListener("change", e => {
-                if (e.target.matches('input[type="checkbox"]')) refreshResultsIfActive();
+            const sidebar = document.querySelector(".sidebar");
+            sidebar.addEventListener("change", event => {
+                if (!event.target.matches('input[type="checkbox"]')) return;
+                syncFilterChrome();
+                if (activeSearchVersion) runSearch();
             });
-            sidebar.addEventListener("click", e => {
-                const button = e.target.closest("[data-filter-action]");
+            sidebar.addEventListener("click", event => {
+                const button = event.target.closest("[data-filter-action]");
                 if (!button) return;
                 setFilterGroupChecked(button.dataset.filterGroup, button.dataset.filterAction === "select-all");
-                refreshResultsIfActive();
+                syncFilterChrome();
+                if (activeSearchVersion) runSearch();
+            });
+
+            document.addEventListener("keydown", event => {
+                if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+                const target = event.target;
+                if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable) return;
+                event.preventDefault();
+                versionInput.focus();
+                versionInput.select();
             });
         });
     </script>
